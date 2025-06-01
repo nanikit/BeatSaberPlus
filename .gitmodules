@@ -1,4 +1,4 @@
 [submodule "ChatPlexSDK-BS"]
-	path = ChatPlexSDK_BS
-	url = https://github.com/BeatSaber-Latest-Modpack/ChatPlexSDK_BS.git
-	branch = modpack
+	path = ChatPlexSDK-BS
+	url = https://github.com/nanikit/ChatPlexSDK_BS.git
+	branch = fork
