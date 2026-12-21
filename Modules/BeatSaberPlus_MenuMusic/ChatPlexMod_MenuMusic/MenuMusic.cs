@@ -479,26 +479,26 @@ namespace ChatPlexMod_MenuMusic
             StopMusicPlaybackLoop();
             yield return new WaitUntil(() => !CanPlayRequest(requestSerial)
                 || (m_PreviewPlayer = Resources.FindObjectsOfTypeAll<SongPreviewPlayer>().FirstOrDefault()));
-            if (!CanPlayRequest(requestSerial))
+            if (!CanPlayRequest(requestSerial) || !m_PreviewPlayer)
                 yield break;
 
-            bool resultWasPlaying = Patches.ResultSoundPlayback.IsPlaying(m_PreviewPlayer);
-            yield return new WaitUntil(() => !CanPlayRequest(requestSerial)
-                || !Patches.ResultSoundPlayback.IsPlaying(m_PreviewPlayer));
-            if (!CanPlayRequest(requestSerial))
-                yield break;
-
-            if (p_OnSceneTransition && !resultWasPlaying)
+            if (p_OnSceneTransition && !Patches.ResultSoundPlayback.IsPlaying(m_PreviewPlayer))
             {
                 m_PreviewPlayer.FadeOut(m_PreviewPlayer._crossFadeToDefaultSpeed);
                 yield return new WaitForSeconds(2f);
             }
 
-            yield return new WaitUntil(() => !CanPlayRequest(requestSerial) || !p_AudioClip
-                || ((p_AudioClip.loadState == AudioDataLoadState.Loaded || p_AudioClip.loadState == AudioDataLoadState.Failed)
-                    && !Patches.ResultSoundPlayback.IsPlaying(m_PreviewPlayer)));
-            if (!CanPlayRequest(requestSerial) || !m_PreviewPlayer || !p_AudioClip)
-                yield break;
+            while (true)
+            {
+                if (!CanPlayRequest(requestSerial) || !m_PreviewPlayer || !p_AudioClip)
+                    yield break;
+
+                bool ready = p_AudioClip.loadState == AudioDataLoadState.Loaded || p_AudioClip.loadState == AudioDataLoadState.Failed;
+                if (ready && !Patches.ResultSoundPlayback.IsPlaying(m_PreviewPlayer))
+                    break;
+
+                yield return null;
+            }
 
             if (p_AudioClip.loadState == AudioDataLoadState.Loaded && TryPlayMusic(p_Music, p_AudioClip))
                 yield break;
